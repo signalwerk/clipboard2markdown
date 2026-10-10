@@ -4,6 +4,7 @@
  */
 
 import TurndownService from "turndown";
+import { gfm } from "turndown-plugin-gfm";
 
 /**
  * Creates and configures a Turndown service instance
@@ -21,6 +22,9 @@ function createTurndownService() {
     linkStyle: "inlined",
     linkReferenceStyle: "full",
   });
+
+  // Enable all GitHub Flavored Markdown extensions.
+  turndownService.use(gfm);
 
   // Remove script and style tags
   turndownService.remove(["script", "style", "noscript"]);
