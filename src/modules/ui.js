@@ -173,27 +173,3 @@ export function registerEventHandler(elementId, eventType, handler) {
     console.warn(`Element not found: ${elementId}`);
   }
 }
-
-/**
- * Focuses on the HTML input
- */
-export function focusHtmlInput() {
-  const { htmlInput } = getElements();
-  htmlInput.focus();
-}
-
-/**
- * Focuses on the Markdown output
- */
-export function focusMarkdownOutput() {
-  const { markdownOutput } = getElements();
-  markdownOutput.focus();
-}
-
-/**
- * Selects all text in the Markdown output
- */
-export function selectMarkdownOutput() {
-  const { markdownOutput } = getElements();
-  markdownOutput.select();
-}

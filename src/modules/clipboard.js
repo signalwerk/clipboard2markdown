@@ -41,28 +41,6 @@ export function getPlainTextFromClipboardEvent(event) {
 }
 
 /**
- * Reads HTML from clipboard using the Clipboard API
- * @returns {Promise<string|null>} - HTML content or null
- */
-export async function readHtmlFromClipboard() {
-  try {
-    const clipboardItems = await navigator.clipboard.read();
-
-    for (const item of clipboardItems) {
-      if (item.types.includes("text/html")) {
-        const blob = await item.getType("text/html");
-        return await blob.text();
-      }
-    }
-
-    return null;
-  } catch (error) {
-    console.error("Failed to read HTML from clipboard:", error);
-    return null;
-  }
-}
-
-/**
  * Copies text to clipboard
  * @param {string} text - Text to copy
  * @returns {Promise<boolean>} - Success status
@@ -82,9 +60,9 @@ export async function copyToClipboard(text) {
       textarea.style.opacity = "0";
       document.body.appendChild(textarea);
       textarea.select();
-      document.execCommand("copy");
+      const success = document.execCommand("copy");
       document.body.removeChild(textarea);
-      return true;
+      return success;
     } catch (fallbackError) {
       console.error("Fallback copy failed:", fallbackError);
       return false;

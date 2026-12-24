@@ -43,24 +43,3 @@ export async function formatMarkdown(markdown, options = {}) {
     return markdown;
   }
 }
-
-/**
- * Validates if Prettier can parse the markdown
- * @param {string} markdown - Markdown string to validate
- * @returns {Promise<boolean>} - True if valid
- */
-export async function isValidMarkdown(markdown) {
-  if (!markdown || typeof markdown !== "string") {
-    return false;
-  }
-
-  try {
-    await prettier.format(markdown, {
-      parser: "markdown",
-      plugins: [markdownParser],
-    });
-    return true;
-  } catch {
-    return false;
-  }
-}

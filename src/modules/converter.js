@@ -4,7 +4,9 @@
  */
 
 import TurndownService from "turndown";
-import { gfm } from "turndown-plugin-gfm";
+import { strikethrough, taskListItems } from "turndown-plugin-gfm";
+import { code } from "./code.js";
+import { tables } from "./tables.js";
 
 /**
  * Creates and configures a Turndown service instance
@@ -23,62 +25,13 @@ function createTurndownService() {
     linkReferenceStyle: "full",
   });
 
-  // Enable all GitHub Flavored Markdown extensions.
-  turndownService.use(gfm);
+  // GitHub Flavored Markdown, with our own handling of code and tables
+  turndownService.use([strikethrough, taskListItems, code, tables]);
 
   // Remove script and style tags
   turndownService.remove(["script", "style", "noscript"]);
 
-  // Custom rule for preserving code blocks
-  turndownService.addRule("preserveCodeBlocks", {
-    filter: ["pre"],
-    replacement: function (content, node) {
-      const codeElement = node.querySelector("code");
-      const codeContent = codeElement
-        ? codeElement.textContent
-        : node.textContent;
-      const language = extractLanguageFromCode(node);
-
-      return `\n\`\`\`${language}\n${codeContent.trim()}\n\`\`\`\n`;
-    },
-  });
-
-  // Custom rule for inline code
-  turndownService.addRule("inlineCode", {
-    filter: function (node) {
-      return node.nodeName === "CODE" && node.parentNode.nodeName !== "PRE";
-    },
-    replacement: function (content) {
-      if (!content.trim()) return "";
-
-      // Handle content that contains backticks
-      if (content.includes("`")) {
-        return "`` " + content + " ``";
-      }
-      return "`" + content + "`";
-    },
-  });
-
   return turndownService;
-}
-
-/**
- * Extracts programming language from code element classes
- * @param {HTMLElement} node - The code or pre element
- * @returns {string} - Language identifier or empty string
- */
-function extractLanguageFromCode(node) {
-  const codeElement = node.querySelector("code") || node;
-  const className = codeElement.className || "";
-
-  // Common patterns: language-js, lang-javascript, hljs language-javascript
-  const languageMatch = className.match(/(?:language-|lang-)(\w+)/);
-
-  if (languageMatch) {
-    return languageMatch[1];
-  }
-
-  return "";
 }
 
 // Create singleton instance

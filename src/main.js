@@ -40,6 +40,10 @@ async function processHtmlToMarkdown(html) {
   // Step 1: Convert HTML to Markdown
   const rawMarkdown = convertHtmlToMarkdown(html);
 
+  if (!rawMarkdown.trim()) {
+    throw new Error("No convertible content found");
+  }
+
   // Step 2: Format with Prettier
   const formattedMarkdown = await formatMarkdown(rawMarkdown);
 
@@ -71,6 +75,8 @@ async function handleConversion(html) {
     showToast("HTML converted to Markdown!", "success");
   } catch (error) {
     console.error("Conversion error:", error);
+    // Don't leave the result of a previous conversion ready to be copied
+    setMarkdownOutputValue("");
     updateStatus("Conversion failed", "error");
     showToast(`Error: ${error.message}`, "error");
   } finally {
@@ -83,25 +89,39 @@ async function handleConversion(html) {
 // ============================================
 
 /**
+ * Checks if a paste is meant to edit the HTML source in the input field.
+ * Rich text that replaces the whole input is converted instead, as the
+ * browser would only insert its plain text.
+ * @param {EventTarget} target - Target of the paste event
+ * @param {string|null} html - HTML content of the clipboard
+ * @param {string|null} plainText - Plain text content of the clipboard
+ * @returns {boolean} - True if the browser should handle the paste
+ */
+function isManualInput(target, html, plainText) {
+  if (target !== document.getElementById("html-input")) return false;
+
+  const replacesAll =
+    target.selectionStart === 0 && target.selectionEnd === target.value.length;
+
+  return !html || isValidHtml(plainText) || !replacesAll;
+}
+
+/**
  * Handles paste events on the document
  * Converts clipboard HTML to Markdown
  * @param {ClipboardEvent} event - The paste event
  */
 async function handleDocumentPaste(event) {
-  // Don't intercept if pasting into the HTML input textarea
-  const target = event.target;
-  const htmlInput = document.getElementById("html-input");
+  const html = getHtmlFromClipboardEvent(event);
+  const plainText = getPlainTextFromClipboardEvent(event);
 
-  if (target === htmlInput) {
+  if (isManualInput(event.target, html, plainText)) {
     // Let the default paste behavior happen for the input field
     return;
   }
 
   // Prevent default paste behavior for document-level paste
   event.preventDefault();
-
-  // Try to get HTML from clipboard
-  const html = getHtmlFromClipboardEvent(event);
 
   if (html) {
     setHtmlInputValue(html);
@@ -110,8 +130,6 @@ async function handleDocumentPaste(event) {
   }
 
   // Fallback to plain text
-  const plainText = getPlainTextFromClipboardEvent(event);
-
   if (plainText && isValidHtml(plainText)) {
     setHtmlInputValue(plainText);
     await handleConversion(plainText);
